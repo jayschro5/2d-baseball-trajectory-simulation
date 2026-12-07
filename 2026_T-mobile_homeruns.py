@@ -160,7 +160,7 @@ if __name__ == "__main__":
     red = cmap(0.85)
 
     # Figure 1: original T-Mobile trajectories, colored by exit velocity
-    fig1, ax1 = plt.subplots(figsize=(11, 6.5), dpi=100)
+    fig1, ax1 = plt.subplots(figsize=(11, 6.5), dpi=600)
     for j in np.argsort(exit_velocities):
         ax1.plot(*sea["paths"][j], linewidth=1.1, alpha=0.85,
                  color=cmap(norm(exit_velocities[j])))
@@ -177,7 +177,7 @@ if __name__ == "__main__":
     cbar.outline.set_visible(False)
 
     # Figure 2: drag curve, flight ranges, and representative launch points
-    fig2, ax2 = plt.subplots(figsize=(11, 6.5), dpi=100)
+    fig2, ax2 = plt.subplots(figsize=(11, 6.5), dpi=600)
 
     ax2.semilogx(
         Re_plot, Cd_plot,
@@ -214,7 +214,7 @@ if __name__ == "__main__":
     ax2.legend(loc="lower right", frameon=False)
 
     # Figure 3: landing-distance distributions for the same T-Mobile hits
-    fig3, ax3 = plt.subplots(figsize=(11, 6.5), dpi=100)
+    fig3, ax3 = plt.subplots(figsize=(11, 6.5), dpi=600)
     distances = np.concatenate((sea["dist"], col["dist"]))
     bins = np.arange(np.floor(distances.min()/10)*10,
                      np.ceil(distances.max()/10)*10 + 10, 10)
@@ -232,7 +232,7 @@ if __name__ == "__main__":
     # Apply identical backgrounds, borders, and grids; save all three figures.
     figures = [(fig1, ax1, "01_TMobile_trajectories.png"),
                (fig2, ax2, "02_Cd_vs_Re.png"),
-               (fig3, ax3, "TMobile_HRs_SeaLevel_vs_Coors_distances_poster.png")]
+               (fig3, ax3, "TMobile_HRs_SeaLevel_vs_Coors_Altitude.png")]
     for fig, ax, filename in figures:
         fig.set_facecolor("#101010")
         ax.set_facecolor("#101010")
@@ -248,7 +248,7 @@ if __name__ == "__main__":
         ax.spines["left"].set_color("#999999")
         ax.spines["bottom"].set_color("#999999")
         fig.tight_layout()
-        fig.savefig(os.path.join(folder, filename), dpi=150,
+        fig.savefig(os.path.join(folder, filename), dpi=600,
                     facecolor=fig.get_facecolor())
 
     elapsed_time = time.perf_counter() - start_time
