@@ -1,4 +1,6 @@
-# EMEC 303 Final Project - Group 16 (Jayson Schroeder, Andrew Cardon)
+# Dr. Keith Regner; Montana State University; EMEC 303 - Dynamics of Mechanical Systems  
+#
+# Final Project - Group 16 (Jayson Schroeder, Andrew Cardon)
 # Controlled test: every 2026 T-Mobile Park home run is simulated twice with
 # RK4 - once in T-Mobile Park conditions (sea level) and once in Coors Field
 # conditions (~5,200 ft). The batted balls are identical, so any change in
@@ -34,7 +36,7 @@ def RK4_ODE(the_function,x,ya):
 #%% code to run standalone
 if __name__ == "__main__":
 
-    import os
+    from pathlib import Path
     import time
     start_time = time.perf_counter() # Record the Clock time after "run file"
     import numpy as np
@@ -43,10 +45,14 @@ if __name__ == "__main__":
     from matplotlib.colors import TwoSlopeNorm
     from matplotlib.cm import ScalarMappable
 
-    folder = os.path.dirname(os.path.abspath(__file__))
+    src_dir = Path(__file__).resolve().parent
+    figures_dir = src_dir.parent / "figures"
+    figures_dir.mkdir(exist_ok=True)
+    display_dpi = 100
+    export_dpi = 600
 
     # import baseball data [3]
-    data_homeruns = pd.read_csv(os.path.join(folder, "tmobile_data.csv"))
+    data_homeruns = pd.read_csv(src_dir / "tmobile_data.csv")
     data_homeruns = data_homeruns.dropna(
         subset=["launch_angle", "launch_speed", "hit_distance_sc", "plate_z"]
     )
@@ -57,7 +63,7 @@ if __name__ == "__main__":
     launch_heights  = data_homeruns["plate_z"].to_numpy()           # [ft]
 
     # import rough-sphere Cd vs. Re data [2]
-    data_plot = pd.read_csv(os.path.join(folder, "rough_sphere_cd.csv"))
+    data_plot = pd.read_csv(src_dir / "rough_sphere_cd.csv")
     data_plot.columns = data_plot.columns.str.strip()
     data_plot = data_plot.sort_values("Re")
 
@@ -160,7 +166,7 @@ if __name__ == "__main__":
     red = cmap(0.85)
 
     # Figure 1: original T-Mobile trajectories, colored by exit velocity
-    fig1, ax1 = plt.subplots(figsize=(11, 6.5), dpi=600)
+    fig1, ax1 = plt.subplots(figsize=(11, 6.5), dpi=display_dpi)
     for j in np.argsort(exit_velocities):
         ax1.plot(*sea["paths"][j], linewidth=1.1, alpha=0.85,
                  color=cmap(norm(exit_velocities[j])))
@@ -177,7 +183,7 @@ if __name__ == "__main__":
     cbar.outline.set_visible(False)
 
     # Figure 2: drag curve, flight ranges, and representative launch points
-    fig2, ax2 = plt.subplots(figsize=(11, 6.5), dpi=600)
+    fig2, ax2 = plt.subplots(figsize=(11, 6.5), dpi=display_dpi)
 
     ax2.semilogx(
         Re_plot, Cd_plot,
@@ -214,7 +220,7 @@ if __name__ == "__main__":
     ax2.legend(loc="lower right", frameon=False)
 
     # Figure 3: landing-distance distributions for the same T-Mobile hits
-    fig3, ax3 = plt.subplots(figsize=(11, 6.5), dpi=600)
+    fig3, ax3 = plt.subplots(figsize=(11, 6.5), dpi=display_dpi)
     distances = np.concatenate((sea["dist"], col["dist"]))
     bins = np.arange(np.floor(distances.min()/10)*10,
                      np.ceil(distances.max()/10)*10 + 10, 10)
@@ -232,7 +238,7 @@ if __name__ == "__main__":
     # Apply identical backgrounds, borders, and grids; save all three figures.
     figures = [(fig1, ax1, "01_TMobile_trajectories.png"),
                (fig2, ax2, "02_Cd_vs_Re.png"),
-               (fig3, ax3, "TMobile_HRs_SeaLevel_vs_Coors_Altitude.png")]
+               (fig3, ax3, "03_HRs_SeaLevel_vs_Denver.png")]
     for fig, ax, filename in figures:
         fig.set_facecolor("#101010")
         ax.set_facecolor("#101010")
@@ -248,7 +254,7 @@ if __name__ == "__main__":
         ax.spines["left"].set_color("#999999")
         ax.spines["bottom"].set_color("#999999")
         fig.tight_layout()
-        fig.savefig(os.path.join(folder, filename), dpi=600,
+        fig.savefig(figures_dir / filename, dpi=export_dpi, bbox_inches="tight",
                     facecolor=fig.get_facecolor())
 
     elapsed_time = time.perf_counter() - start_time
@@ -280,4 +286,6 @@ if __name__ == "__main__":
     print(f"Average additional carry       : {gain.mean():+.1f} ft")
     print(f"Average individual carry gain  : {(gain/sea['dist']).mean()*100:+.1f}%")
 
+    print(f"\nPlots saved in {figures_dir}")
+    print("If using VS code, close all three plot windows to return to the terminal...\n")
     plt.show()
